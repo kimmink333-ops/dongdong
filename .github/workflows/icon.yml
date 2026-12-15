@@ -1,0 +1,23 @@
+name: Generate touch icon
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - icon.svg
+      - .github/workflows/icon.yml
+permissions:
+  contents: write
+jobs:
+  icon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install cairosvg
+      - run: |
+          cairosvg icon.svg -o apple-touch-icon.png -W 180 -H 180
+          cairosvg icon.svg -o icon-192.png -W 192 -H 192
+          cairosvg icon.svg -o icon-512.png -W 512 -H 512
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add *.png
+          git diff --cached --quiet || (git commit -m "Generate PNG icons" && git push)
